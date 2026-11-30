@@ -1,6 +1,6 @@
 import type { Candidate } from "@/lib/types";
 import { STEP_LABELS } from "@/lib/mockData";
-import { getInitials } from "@/lib/utils";
+import { getInitials, normalizeExternalUrl } from "@/lib/utils";
 import { Check, Circle, Clock } from "lucide-react";
 
 interface StepperProps {
@@ -225,5 +225,49 @@ export function CandidateAvatar({
     >
       {getInitials(fullName)}
     </div>
+  );
+}
+
+interface LinkifiedTextProps {
+  text: string;
+  linkClassName?: string;
+}
+
+export function LinkifiedText({ text, linkClassName }: LinkifiedTextProps) {
+  const urlRe = /(https?:\/\/[^\s]+)/gi;
+  const parts = text.split(urlRe);
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (!/^https?:\/\//i.test(part)) {
+          return <span key={index}>{part}</span>;
+        }
+        const match = /^(.*?)([.,;!?)]*)$/.exec(part);
+        const rawUrl = match?.[1] ?? part;
+        const trailing = match?.[2] ?? "";
+        const safeUrl = normalizeExternalUrl(rawUrl);
+
+        if (!safeUrl) {
+          return <span key={index}>{part}</span>;
+        }
+
+        return (
+          <span key={index}>
+            <a
+              href={safeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                linkClassName ?? "underline font-semibold break-all hover:opacity-80"
+              }
+            >
+              {rawUrl}
+            </a>
+            {trailing}
+          </span>
+        );
+      })}
+    </>
   );
 }
