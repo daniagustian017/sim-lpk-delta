@@ -140,11 +140,10 @@ export function KeuanganDashboard() {
                 key={tab.key}
                 type="button"
                 onClick={() => setFilterStatus(tab.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors tabular-nums ${
-                  filterStatus === tab.key
-                    ? "bg-[#1E3A8A] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors tabular-nums ${filterStatus === tab.key
+                  ? "bg-[#1E3A8A] text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
               >
                 {tab.label}
               </button>
@@ -278,7 +277,7 @@ export function KeuanganDashboard() {
 
             {/* Receipt Display: real uploaded image or realistic BCA m-Banking receipt */}
             {selected.depositReceiptDataUrl &&
-            selected.depositReceiptDataUrl.startsWith("data:image/") ? (
+              selected.depositReceiptDataUrl.startsWith("data:image/") ? (
               <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
                 <p className="text-xs font-semibold text-slate-600">Lampiran Bukti Transfer Kandidat</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

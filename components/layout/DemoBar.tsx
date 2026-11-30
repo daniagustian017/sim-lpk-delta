@@ -156,9 +156,8 @@ export function DemoBar({ user, onLogout, onSwitchRole }: DemoBarProps) {
                             switchActiveCandidate(c.id);
                             setCandMenuOpen(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-2 hover:bg-slate-50 ${
-                            selected ? "bg-blue-50/70 text-[#1E3A8A]" : "text-slate-700"
-                          }`}
+                          className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-2 hover:bg-slate-50 ${selected ? "bg-blue-50/70 text-[#1E3A8A]" : "text-slate-700"
+                            }`}
                         >
                           <div className="min-w-0">
                             <p className="font-semibold truncate">{c.fullName}</p>
@@ -203,9 +202,8 @@ export function DemoBar({ user, onLogout, onSwitchRole }: DemoBarProps) {
                         key={r.value}
                         type="button"
                         onClick={() => handleRoleChange(r.value)}
-                        className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition-colors flex items-center justify-between hover:bg-slate-50 ${
-                          selected ? "text-[#1E3A8A] bg-blue-50/70" : "text-slate-700"
-                        }`}
+                        className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold transition-colors flex items-center justify-between hover:bg-slate-50 ${selected ? "text-[#1E3A8A] bg-blue-50/70" : "text-slate-700"
+                          }`}
                       >
                         <span>{r.label}</span>
                         {selected && <Check className="w-4 h-4 text-[#1E3A8A]" />}
@@ -225,7 +223,6 @@ export function DemoBar({ user, onLogout, onSwitchRole }: DemoBarProps) {
             title="Panduan skenario pengujian SUS (TS-01 hingga TS-04)"
           >
             <ClipboardList className="w-3.5 h-3.5 text-amber-300" />
-            <span className="sm:hidden">SUS</span>
             <span className="hidden sm:inline">Skenario Uji SUS</span>
           </button>
 

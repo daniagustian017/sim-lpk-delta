@@ -1,6 +1,6 @@
 import type { Candidate } from "@/lib/types";
 import { STEP_LABELS } from "@/lib/mockData";
-import { getInitials, normalizeExternalUrl } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 import { Check, Circle, Clock } from "lucide-react";
 
 interface StepperProps {
@@ -22,31 +22,31 @@ export function Stepper({ currentStep, variant = "light" }: StepperProps) {
           ? isCompleted
             ? "bg-white text-[#1E3A8A] shadow-xs"
             : isActive
-            ? "bg-[#DC2626] text-white ring-4 ring-white/25 shadow-sm"
-            : "bg-white/15 text-blue-100 border border-white/25"
+              ? "bg-[#DC2626] text-white ring-4 ring-white/25 shadow-sm"
+              : "bg-white/15 text-blue-100 border border-white/25"
           : isCompleted
-          ? "bg-[#1E3A8A] text-white"
-          : isActive
-          ? "bg-[#DC2626] text-white ring-4 ring-red-100"
-          : "bg-slate-100 text-slate-500 border border-slate-200";
+            ? "bg-[#1E3A8A] text-white"
+            : isActive
+              ? "bg-[#DC2626] text-white ring-4 ring-red-100"
+              : "bg-slate-100 text-slate-500 border border-slate-200";
 
         const labelCls = onDark
           ? isActive || isCompleted
             ? "text-white font-semibold"
             : "text-blue-200/85 font-medium"
           : isActive
-          ? "text-[#DC2626] font-semibold"
-          : isCompleted
-          ? "text-[#1E3A8A] font-semibold"
-          : "text-slate-500 font-medium";
+            ? "text-[#DC2626] font-semibold"
+            : isCompleted
+              ? "text-[#1E3A8A] font-semibold"
+              : "text-slate-500 font-medium";
 
         const lineCls = onDark
           ? isCompleted
             ? "bg-white"
             : "bg-white/25"
           : isCompleted
-          ? "bg-[#1E3A8A]"
-          : "bg-slate-200";
+            ? "bg-[#1E3A8A]"
+            : "bg-slate-200";
 
         return (
           <div key={label} role="listitem" className="flex items-center flex-1 last:flex-none">
@@ -93,13 +93,12 @@ export function CompactStepPill({ currentStep }: CompactStepPillProps) {
         {[1, 2, 3, 4].map((s) => (
           <span
             key={s}
-            className={`h-1.5 w-4 rounded-full transition-colors ${
-              s < currentStep
-                ? "bg-[#1E3A8A]"
-                : s === currentStep
+            className={`h-1.5 w-4 rounded-full transition-colors ${s < currentStep
+              ? "bg-[#1E3A8A]"
+              : s === currentStep
                 ? "bg-[#DC2626]"
                 : "bg-slate-200"
-            }`}
+              }`}
           />
         ))}
       </div>
@@ -145,11 +144,10 @@ interface RegTypeBadgeProps {
 export function RegTypeBadge({ type }: RegTypeBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
-        type === "SPONSOR"
-          ? "bg-blue-50 text-[#1E3A8A] border-blue-200"
-          : "bg-slate-100 text-slate-700 border-slate-200"
-      }`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${type === "SPONSOR"
+        ? "bg-blue-50 text-[#1E3A8A] border-blue-200"
+        : "bg-slate-100 text-slate-700 border-slate-200"
+        }`}
     >
       {type === "SPONSOR" ? "Sponsor / Agency" : "Mandiri"}
     </span>
@@ -219,58 +217,13 @@ export function CandidateAvatar({
 
   return (
     <div
-      className={`${sizeCls} ${borderCls} rounded-full flex items-center justify-center font-bold shrink-0 select-none ${
-        onDark
-          ? "bg-white/15 text-white"
-          : "bg-[#1E3A8A]/10 text-[#1E3A8A]"
-      }`}
+      className={`${sizeCls} ${borderCls} rounded-full flex items-center justify-center font-bold shrink-0 select-none ${onDark
+        ? "bg-white/15 text-white"
+        : "bg-[#1E3A8A]/10 text-[#1E3A8A]"
+        }`}
       aria-hidden="true"
     >
       {getInitials(fullName)}
     </div>
-  );
-}
-
-interface LinkifiedTextProps {
-  text: string;
-  linkClassName?: string;
-}
-
-export function LinkifiedText({ text, linkClassName }: LinkifiedTextProps) {
-  const urlRe = /(https?:\/\/[^\s]+)/gi;
-  const parts = text.split(urlRe);
-
-  return (
-    <>
-      {parts.map((part, index) => {
-        if (!/^https?:\/\//i.test(part)) {
-          return <span key={index}>{part}</span>;
-        }
-        const match = /^(.*?)([.,;!?)]*)$/.exec(part);
-        const rawUrl = match?.[1] ?? part;
-        const trailing = match?.[2] ?? "";
-        const safeUrl = normalizeExternalUrl(rawUrl);
-
-        if (!safeUrl) {
-          return <span key={index}>{part}</span>;
-        }
-
-        return (
-          <span key={index}>
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={
-                linkClassName ?? "underline font-semibold break-all hover:opacity-80"
-              }
-            >
-              {rawUrl}
-            </a>
-            {trailing}
-          </span>
-        );
-      })}
-    </>
   );
 }
