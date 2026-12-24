@@ -5,17 +5,25 @@ import { useCandidates, useAppUI } from "@/lib/store";
 import type { Candidate, PlacementStatus } from "@/lib/types";
 import { KUWAIT_PARTNER_COMPANIES } from "@/lib/mockData";
 import { KpiCard, Modal } from "@/components/ui/Modal";
-import { CandidateAvatar, PlacementBadge } from "@/components/ui/StatusComponents";
-import { formatDate } from "@/lib/utils";
 import {
+  CandidateAvatar,
+  LinkifiedText,
+  PlacementBadge,
+} from "@/components/ui/StatusComponents";
+import { formatDate, normalizeExternalUrl } from "@/lib/utils";
+import {
+  AlertCircle,
   Building2,
   CalendarCheck,
   CalendarClock,
+  ExternalLink,
   Eye,
   FileText,
+  Link2,
   Pencil,
   Search,
   Send,
+  Video,
 } from "lucide-react";
 
 type PlacementFilter = "ALL" | PlacementStatus;
@@ -29,7 +37,13 @@ export function PenempatanDashboard() {
   const [promoteCandidate, setPromoteCandidate] = useState<Candidate | null>(null);
   const [companyName, setCompanyName] = useState("");
   const [interviewCandidate, setInterviewCandidate] = useState<Candidate | null>(null);
-  const [interviewData, setInterviewData] = useState({ date: "", time: "", notes: "" });
+  const [interviewData, setInterviewData] = useState({
+    date: "",
+    time: "",
+    link: "",
+    notes: "",
+  });
+  const [interviewLinkError, setInterviewLinkError] = useState<string | null>(null);
 
   const readyList = candidates.filter((c) => c.cvStatus === "SIAP_SALUR");
 
@@ -67,20 +81,32 @@ export function PenempatanDashboard() {
 
   const openInterviewModal = (c: Candidate) => {
     setInterviewCandidate(c);
+    setInterviewLinkError(null);
     setInterviewData({
       date: c.interviewDate ?? "",
       time: c.interviewTime ?? "10:00",
+      link: c.interviewLink ?? "",
       notes: c.interviewNotes ?? "",
     });
   };
 
   const handleScheduleInterview = () => {
     if (!interviewCandidate || !interviewData.date || !interviewData.time) return;
+    const rawLink = interviewData.link.trim();
+    const normalizedLink = rawLink ? normalizeExternalUrl(rawLink) : null;
+    if (rawLink && !normalizedLink) {
+      setInterviewLinkError(
+        "Masukkan URL meeting yang valid, contoh: https://zoom.us/j/89421057362"
+      );
+      return;
+    }
+
     const isEdit = interviewCandidate.placementStatus === "TERJADWAL_INTERVIEW";
     updateCandidate(interviewCandidate.id, {
       placementStatus: "TERJADWAL_INTERVIEW",
       interviewDate: interviewData.date,
       interviewTime: interviewData.time,
+      interviewLink: normalizedLink ?? undefined,
       interviewNotes: interviewData.notes.trim(),
     });
     showToast({
@@ -89,7 +115,8 @@ export function PenempatanDashboard() {
       variant: "success",
     });
     setInterviewCandidate(null);
-    setInterviewData({ date: "", time: "", notes: "" });
+    setInterviewLinkError(null);
+    setInterviewData({ date: "", time: "", link: "", notes: "" });
   };
 
   return (
@@ -154,10 +181,11 @@ export function PenempatanDashboard() {
                 key={tab.key}
                 type="button"
                 onClick={() => setFilterStatus(tab.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors tabular-nums ${filterStatus === tab.key
-                  ? "bg-[#1E3A8A] text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors tabular-nums ${
+                  filterStatus === tab.key
+                    ? "bg-[#1E3A8A] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
               >
                 {tab.label}
               </button>
@@ -194,13 +222,39 @@ export function PenempatanDashboard() {
                       </p>
                     )}
                     {c.interviewDate && (
-                      <p className="text-xs font-medium text-emerald-700 flex items-center gap-1.5 tabular-nums">
-                        <CalendarClock className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          Interview: {formatDate(c.interviewDate)} pukul {c.interviewTime} WIB
-                          {c.interviewNotes ? ` — ${c.interviewNotes}` : ""}
-                        </span>
-                      </p>
+                      <div className="space-y-1.5 pt-0.5">
+                        <p className="text-xs font-medium text-emerald-700 flex items-start gap-1.5 tabular-nums">
+                          <CalendarClock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                          <span>
+                            Interview: {formatDate(c.interviewDate)} pukul {c.interviewTime} WIB
+                            {c.interviewNotes ? (
+                              <>
+                                {" — "}
+                                <LinkifiedText
+                                  text={c.interviewNotes}
+                                  linkClassName="underline font-semibold text-emerald-800 hover:text-emerald-950 break-all"
+                                />
+                              </>
+                            ) : null}
+                          </span>
+                        </p>
+                        {(() => {
+                          const safeZoomUrl = normalizeExternalUrl(c.interviewLink);
+                          if (!safeZoomUrl) return null;
+                          return (
+                            <a
+                              href={safeZoomUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] border border-blue-200 text-xs font-semibold transition-colors"
+                            >
+                              <Video className="w-3.5 h-3.5 shrink-0" />
+                              <span>Buka Link Zoom</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          );
+                        })()}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -303,10 +357,11 @@ export function PenempatanDashboard() {
                   key={comp}
                   type="button"
                   onClick={() => setCompanyName(comp)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${companyName === comp
-                    ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
-                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                    }`}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                    companyName === comp
+                      ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  }`}
                 >
                   {comp}
                 </button>
@@ -328,7 +383,10 @@ export function PenempatanDashboard() {
       {/* Interview Schedule Modal */}
       <Modal
         open={!!interviewCandidate}
-        onClose={() => setInterviewCandidate(null)}
+        onClose={() => {
+          setInterviewCandidate(null);
+          setInterviewLinkError(null);
+        }}
         title={
           interviewCandidate?.placementStatus === "TERJADWAL_INTERVIEW"
             ? "Perbarui Jadwal Interview"
@@ -339,43 +397,95 @@ export function PenempatanDashboard() {
             ? `${interviewCandidate.fullName} · ${interviewCandidate.placementCompany ?? "Mitra Kuwait"}`
             : undefined
         }
-        size="sm"
+        size="md"
       >
         <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Tanggal Interview <span className="text-[#DC2626]">*</span>
-            </label>
-            <input
-              type="date"
-              value={interviewData.date}
-              onChange={(e) => setInterviewData((p) => ({ ...p, date: e.target.value }))}
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A]"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Tanggal Interview <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                type="date"
+                value={interviewData.date}
+                onChange={(e) => setInterviewData((p) => ({ ...p, date: e.target.value }))}
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Jam Interview (WIB) <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                type="time"
+                value={interviewData.time}
+                onChange={(e) => setInterviewData((p) => ({ ...p, time: e.target.value }))}
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A]"
+              />
+            </div>
           </div>
+
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Jam Interview (WIB) <span className="text-[#DC2626]">*</span>
-            </label>
-            <input
-              type="time"
-              value={interviewData.time}
-              onChange={(e) => setInterviewData((p) => ({ ...p, time: e.target.value }))}
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A]"
-            />
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <Video className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                <span>Link Zoom / Meeting Online</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setInterviewData((p) => ({
+                    ...p,
+                    link: "https://zoom.us/j/89421057362?pwd=dtjaKuwait2026",
+                  }));
+                  setInterviewLinkError(null);
+                }}
+                className="text-[11px] font-semibold text-[#1E3A8A] hover:underline"
+              >
+                Isi Contoh Link Zoom
+              </button>
+            </div>
+            <div className="relative">
+              <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="url"
+                value={interviewData.link}
+                onChange={(e) => {
+                  setInterviewData((p) => ({ ...p, link: e.target.value }));
+                  if (interviewLinkError) setInterviewLinkError(null);
+                }}
+                placeholder="https://zoom.us/j/..."
+                className={`w-full pl-10 pr-3.5 py-2.5 border rounded-xl text-sm bg-white focus:outline-none focus:ring-2 ${
+                  interviewLinkError
+                    ? "border-red-300 focus:ring-red-200 focus:border-[#DC2626]"
+                    : "border-slate-300 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A]"
+                }`}
+              />
+            </div>
+            {interviewLinkError && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-[#DC2626] font-medium">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{interviewLinkError}</span>
+              </p>
+            )}
           </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Keterangan &amp; Persiapan
+              Catatan Waktu &amp; Persiapan Interview
             </label>
             <textarea
               rows={3}
               value={interviewData.notes}
               onChange={(e) => setInterviewData((p) => ({ ...p, notes: e.target.value }))}
-              placeholder="Contoh: Video call via Zoom – mohon siapkan paspor dan ijazah asli."
+              placeholder="Contoh: Harap bergabung ke Zoom 15 menit sebelum jadwal serta siapkan paspor dan ijazah asli."
               className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/25 focus:border-[#1E3A8A] resize-none"
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              URL yang ditempel di catatan juga akan otomatis menjadi tautan yang dapat diklik.
+            </p>
           </div>
+
           <button
             type="button"
             onClick={handleScheduleInterview}

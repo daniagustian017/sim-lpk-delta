@@ -37,9 +37,17 @@ export function getStoredAuth(): AuthUser | null {
 }
 
 export function storeAuth(user: AuthUser) {
-  localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  try {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+  } catch {
+    /* ignore storage errors (e.g. private browsing quota) */
+  }
 }
 
 export function clearAuth() {
-  localStorage.removeItem(AUTH_KEY);
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
 }
